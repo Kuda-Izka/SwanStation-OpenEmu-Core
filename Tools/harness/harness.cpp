@@ -170,6 +170,11 @@ int main(int argc, char** argv)
   std::printf("options: %zu in %zu categories\n", core.options().size(), core.categories().size());
   std::printf("renderer option: %s\n", core.optionValue("swanstation_GPU_Renderer").c_str());
 
+  // Same controller setup as the plug-in: DualShock in ports 1 and 2.
+  const unsigned dualshock = RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_ANALOG, 0);
+  core.setControllerPortDevice(0, dualshock);
+  core.setControllerPortDevice(1, dualshock);
+
   if (!core.loadGame(game, &error))
     return Fail("loadGame", error);
 
@@ -216,6 +221,15 @@ int main(int argc, char** argv)
   core.reset();
   for (int i = 0; i < 10; i++)
     core.runFrame();
+
+  if (core.diskCount() > 1)
+  {
+    const bool switched = core.setDiskIndex(1);
+    for (int i = 0; i < 10; i++)
+      core.runFrame();
+    std::printf("disc switch to 2: %s (now disc %u of %u)\n", switched ? "ok" : "failed", core.diskIndex() + 1,
+                core.diskCount());
+  }
 
   const std::string ppm = workDir + "/frame.ppm";
   std::printf("screenshot: %s\n", host.writePPM(ppm) ? ppm.c_str() : "(no frame)");

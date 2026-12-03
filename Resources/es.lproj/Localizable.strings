@@ -1,0 +1,5 @@
+/* SwanStation para OpenEmu - mensajes de error */
+"SwanStation could not start." = "SwanStation no pudo iniciarse.";
+"The SwanStation emulator inside the plug-in could not be loaded. Reinstall the plug-in." = "No se pudo cargar el emulador SwanStation incluido en el plugin. Vuelve a instalar el plugin.";
+"The game could not be started." = "No se pudo iniciar el juego.";
+"SwanStation could not open this disc image. Check that the .cue file and its .bin files are in the same folder." = "SwanStation no pudo abrir esta imagen de disco. Comprueba que el archivo .cue y sus archivos .bin estén en la misma carpeta.";

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>SwanStation</string>
+	<key>CFBundleIconFile</key>
+	<string>SwanStation</string>
+	<key>CFBundleIdentifier</key>
+	<string>org.openemu.SwanStation</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>SwanStation</string>
+	<key>CFBundlePackageType</key>
+	<string>BNDL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>@VERSION@</string>
+	<key>CFBundleVersion</key>
+	<string>@BUILD@</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>SwanStation and this plug-in are licensed under the GNU GPL v3.</string>
+	<key>NSPrincipalClass</key>
+	<string>OEGameCoreController</string>
+	<key>OEGameCoreClass</key>
+	<string>SwanStationGameCore</string>
+	<key>OEGameCoreOptions</key>
+	<dict>
+		<key>openemu.system.psx</key>
+		<dict>
+			<key>OEGameCoreRequiresFiles</key>
+			<true/>
+			<key>OEGameCoreSupportsCheatCode</key>
+			<true/>
+			<key>OEGameCoreSupportsDisplayModeChange</key>
+			<true/>
+			<key>OEGameCoreSupportsMultipleDiscs</key>
+			<true/>
+			<key>OEGameCoreSupportsRewinding</key>
+			<false/>
+			<key>OERequiredFiles</key>
+			<array>
+				<dict>
+					<key>Description</key>
+					<string>PlayStation SCPH-5500 (v3.0 Japan) BIOS</string>
+					<key>MD5</key>
+					<string>8dd7d5296a650fac7319bce665a6a53c</string>
+					<key>Name</key>
+					<string>scph5500.bin</string>
+					<key>Size</key>
+					<integer>524288</integer>
+				</dict>
+				<dict>
+					<key>Description</key>
+					<string>PlayStation SCPH-5501 (v3.0 America) BIOS</string>
+					<key>MD5</key>
+					<string>490f666e1afb15b7362b406ed1cea246</string>
+					<key>Name</key>
+					<string>scph5501.bin</string>
+					<key>Size</key>
+					<integer>524288</integer>
+				</dict>
+				<dict>
+					<key>Description</key>
+					<string>PlayStation SCPH-5502 (v3.0 Europe) BIOS</string>
+					<key>MD5</key>
+					<string>32736f17079d0b2b7024407c39bd3050</string>
+					<key>Name</key>
+					<string>scph5502.bin</string>
+					<key>Size</key>
+					<integer>524288</integer>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>OEGameCorePlayerCount</key>
+	<integer>2</integer>
+	<key>OEProjectURL</key>
+	<string>https://github.com/libretro/swanstation</string>
+	<key>OESystemIdentifiers</key>
+	<array>
+		<string>openemu.system.psx</string>
+	</array>
+	<key>SUEnableAutomaticChecks</key>
+	<false/>
+</dict>
+</plist>
