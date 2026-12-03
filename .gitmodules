@@ -1,0 +1,7 @@
+[submodule "External/swanstation"]
+	path = External/swanstation
+	url = https://github.com/libretro/swanstation.git
+	ignore = dirty
+[submodule "External/OpenEmu-SDK"]
+	path = External/OpenEmu-SDK
+	url = https://github.com/OpenEmu/OpenEmu-SDK.git
