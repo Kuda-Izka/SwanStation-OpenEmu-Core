@@ -14,7 +14,9 @@
 
 VERSION      ?= 0.1.0
 BUILD_NUMBER ?= 1
-ARCH         ?= $(shell uname -m)
+# Architectures of the plug-in. The default is a universal build that runs on
+# Intel and Apple Silicon Macs; use ARCHS=x86_64 (or arm64) for a faster build.
+ARCHS        ?= x86_64 arm64
 OPENEMU_APP  ?= /Applications/OpenEmu.app
 MIN_MACOS    ?= 10.14
 JOBS         ?= $(shell sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4)
@@ -29,8 +31,9 @@ CORES_DIR    := $(HOME)/Library/Application Support/OpenEmu/Cores
 UNAME_S      := $(shell uname -s)
 
 ifeq ($(UNAME_S),Darwin)
-  SWAN_LIB   := $(SWAN_DIR)/swanstation_libretro.dylib
-  SWAN_MAKE  := platform=osx arch=$(ARCH)
+  SWAN_LIB   := $(BUILD_DIR)/swanstation_libretro.dylib
+  SWAN_MAKE  := platform=osx
+  MACOS_SDK  := $(shell xcrun --sdk macosx --show-sdk-path 2>/dev/null)
 else
   SWAN_LIB   := $(SWAN_DIR)/swanstation_libretro.so
   SWAN_MAKE  := platform=unix
@@ -39,7 +42,7 @@ endif
 CXX          ?= clang++
 CC           ?= clang
 
-MAC_FLAGS    := -arch $(ARCH) -mmacosx-version-min=$(MIN_MACOS)
+MAC_FLAGS    := $(foreach a,$(ARCHS),-arch $(a)) -mmacosx-version-min=$(MIN_MACOS)
 COMMON_FLAGS := -O2 -g -Wall -Wno-unused-parameter -fvisibility=hidden \
                 -ISource/Bridge -ISource/OpenEmu -I$(BUILD_DIR)/include \
                 -I$(SWAN_DIR)/dep/libretro-common/include \
@@ -57,7 +60,7 @@ OBJS := $(OBJ_DIR)/LibretroCore.o \
         $(OBJ_DIR)/SwanStationGameCore.o \
         $(OBJ_DIR)/PlayStationGameHacks.o
 
-.PHONY: all plugin install uninstall harness test clean distclean check-submodules
+.PHONY: all plugin install uninstall dist harness test clean distclean check-submodules
 
 all: plugin
 
@@ -67,8 +70,27 @@ check-submodules:
 
 # --- SwanStation (unchanged libretro core) -----------------------------------
 
+ifeq ($(UNAME_S),Darwin)
+# SwanStation builds its objects inside its own tree, so each architecture is
+# built in turn (clean, build, keep the dylib) and the results are merged.
+# Its Makefile names Intel "intel" and Apple Silicon "arm64".
+
+$(SWAN_LIB): | check-submodules
+	@mkdir -p $(BUILD_DIR)/swan
+	@set -e; for a in $(ARCHS); do \
+	  case $$a in arm64) sa=arm64; tgt=arm64-apple-macos11;; *) sa=intel; tgt=x86_64-apple-macos$(MIN_MACOS);; esac; \
+	  echo "=== Building SwanStation for $$a ==="; \
+	  $(MAKE) -C $(SWAN_DIR) -f Makefile.libretro platform=osx arch=$$sa clean >/dev/null; \
+	  $(MAKE) -C $(SWAN_DIR) -f Makefile.libretro platform=osx arch=$$sa -j$(JOBS) \
+	    CROSS_COMPILE=1 LIBRETRO_APPLE_PLATFORM=$$tgt LIBRETRO_APPLE_ISYSROOT=$(MACOS_SDK); \
+	  cp $(SWAN_DIR)/swanstation_libretro.dylib $(BUILD_DIR)/swan/swanstation_libretro_$$a.dylib; \
+	done
+	lipo -create $(foreach a,$(ARCHS),$(BUILD_DIR)/swan/swanstation_libretro_$(a).dylib) -output $@
+	lipo -info $@
+else
 $(SWAN_LIB): | check-submodules
 	$(MAKE) -C $(SWAN_DIR) -f Makefile.libretro $(SWAN_MAKE) -j$(JOBS)
+endif
 
 # --- OpenEmu SDK headers -----------------------------------------------------
 # Sources import <OpenEmuBase/...>, so expose the SDK folder under that name.
@@ -114,6 +136,7 @@ plugin: $(BUILD_DIR)/SwanStation $(SWAN_LIB) $(BUILD_DIR)/SwanStation.icns Resou
 	cp Resources/OEOverrides.ini $(BUILD_DIR)/SwanStation.icns $(PLUGIN)/Contents/Resources/
 	cp -R Resources/en.lproj Resources/es.lproj $(PLUGIN)/Contents/Resources/
 	cp LICENSE $(PLUGIN)/Contents/Resources/LICENSE.txt
+	lipo -info $(PLUGIN)/Contents/MacOS/SwanStation
 	codesign --force --sign - $(PLUGIN)/Contents/Frameworks/swanstation_libretro.dylib
 	codesign --force --sign - $(PLUGIN)
 	@echo
@@ -124,6 +147,12 @@ install: plugin
 	rm -rf "$(CORES_DIR)/SwanStation.oecoreplugin"
 	cp -R $(PLUGIN) "$(CORES_DIR)/"
 	@echo "Installed to $(CORES_DIR)/SwanStation.oecoreplugin. Restart OpenEmu."
+
+# ZIP for a GitHub release.
+dist: plugin
+	rm -f $(BUILD_DIR)/SwanStation-$(VERSION).zip
+	cd $(BUILD_DIR) && ditto -c -k --sequesterRsrc --keepParent SwanStation.oecoreplugin SwanStation-$(VERSION).zip
+	@echo "Built $(BUILD_DIR)/SwanStation-$(VERSION).zip"
 
 uninstall:
 	rm -rf "$(CORES_DIR)/SwanStation.oecoreplugin"

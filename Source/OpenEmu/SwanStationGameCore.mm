@@ -35,7 +35,7 @@ static os_log_t SwanLog(void)
   static os_log_t log;
   static dispatch_once_t once;
   dispatch_once(&once, ^{
-    log = os_log_create("org.openemu.SwanStation", "core");
+    log = os_log_create("io.github.kuda-izka.SwanStation", "core");
   });
   return log;
 }
@@ -450,8 +450,10 @@ struct ModeAction
     return;
   }
 
-  if (!_videoBuffer)
-    [self getVideoBufferWithHint:NULL];
+  if (!_videoBuffer) {
+    _ownedVideoBuffer.assign(kSoftwareMaxWidth * kSoftwareMaxHeight, 0);
+    _videoBuffer = _ownedVideoBuffer.data();
+  }
 
   width = std::min(width, kSoftwareMaxWidth);
   height = std::min(height, kSoftwareMaxHeight);

@@ -9,7 +9,7 @@
 	<key>CFBundleIconFile</key>
 	<string>SwanStation</string>
 	<key>CFBundleIdentifier</key>
-	<string>org.openemu.SwanStation</string>
+	<string>io.github.kuda-izka.SwanStation</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
